@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word Embeddings Studio — Word2Vec, GloVe &amp; FastText Lab</title>
+  <meta name="description" content="Interactive static Hugging Face Space comparing Word2Vec, GloVe, and FastText embeddings, analogies, OOV subword recovery, PCA projection, and co-occurrence." />
+  <meta name="theme-color" content="#0b0f1a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Module navigation">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <i class="fa-solid fa-brain"></i>
+        </div>
+        <div>
+          <h1>Word Embeddings</h1>
+          <span class="tag">Tri-Model Studio</span>
+        </div>
+      </div>
+
+      <nav class="nav" role="tablist">
+        <button class="nav-item active" data-module="neighbors" type="button" role="tab" aria-selected="true">
+          <i class="fa-solid fa-diagram-project"></i>
+          <span>Tri-Model Neighbors</span>
+        </button>
+        <button class="nav-item" data-module="analogy" type="button" role="tab" aria-selected="false">
+          <i class="fa-solid fa-calculator"></i>
+          <span>Vector Analogies Lab</span>
+        </button>
+        <button class="nav-item" data-module="oov" type="button" role="tab" aria-selected="false">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>OOV &amp; Typo Tester</span>
+        </button>
+        <button class="nav-item" data-module="pca" type="button" role="tab" aria-selected="false">
+          <i class="fa-solid fa-braille"></i>
+          <span>2D PCA Projector</span>
+        </button>
+        <button class="nav-item" data-module="cooccur" type="button" role="tab" aria-selected="false">
+          <i class="fa-solid fa-table-cells"></i>
+          <span>GloVe Co-occurrence</span>
+        </button>
+        <button class="nav-item" data-module="learn" type="button" role="tab" aria-selected="false">
+          <i class="fa-solid fa-graduation-cap"></i>
+          <span>Learning Center</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sim-badge">
+          <i class="fa-solid fa-flask"></i>
+          <span>Simulated Educational Demo</span>
+        </div>
+        <p class="hint">Built-in 37-sentence corpus &amp; ~105-word vocabulary. Pure JS simulation, offline-ready.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" type="button">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="topbar-title">
+          <h2 id="moduleTitle">Tri-Model Nearest Neighbors Explorer</h2>
+          <p id="moduleSubtitle">Compare Word2Vec, GloVe, and FastText neighborhoods side-by-side</p>
+        </div>
+        <span class="pill"><span class="pulse-dot"></span> 100% Static · Offline Ready</span>
+      </header>
+
+      <div class="content">
+        <div class="edu-banner" role="note">
+          <i class="fa-solid fa-flask"></i>
+          <span><strong>This is a simulated educational demo.</strong> Embeddings are compact browser simulations over a curated multi-domain vocabulary; GloVe co-occurrence counts and FastText character n-grams compute live in-browser.</span>
+        </div>
+
+        <!-- ==================== 1. TRI-MODEL NEIGHBORS ==================== -->
+        <section class="module active" id="module-neighbors">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-magnifying-glass"></i> Query Built-in Vocabulary</h3>
+              <div class="chip-row">
+                <button class="chip" data-nn-word="king" type="button">king</button>
+                <button class="chip" data-nn-word="doctor" type="button">doctor</button>
+                <button class="chip" data-nn-word="python" type="button">python</button>
+                <button class="chip" data-nn-word="apple" type="button">apple</button>
+                <button class="chip" data-nn-word="paris" type="button">paris</button>
+                <button class="chip" data-nn-word="lion" type="button">lion</button>
+                <button class="chip" data-nn-word="pilot" type="button">pilot</button>
+              </div>
+            </div>
+            <div class="controls-bar">
+              <input type="text" id="nnInput" class="text-input" value="king" placeholder="Type a vocabulary word (e.g. king, queen, python, nurse, tokyo)..." />
+              <label class="select-wrap inline">
+                <span>Top-K</span>
+                <select id="nnTopK" class="select-compact">
+                  <option value="5" selected>Top 5</option>
+                  <option value="8">Top 8</option>
+                </select>
+              </label>
+              <button class="btn primary" id="btnRunNN" type="button"><i class="fa-solid fa-sparkles"></i> Compare Models</button>
+            </div>
+            <div id="nnStatusLine" class="muted mt-12"></div>
+          </div>
+
+          <div class="grid-3 mt-20" id="nnColumnsGrid"></div>
+
+          <div class="card mt-20">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-chart-bar"></i> Top Neighbor Cosine Score Comparison <span class="sim-tag">simulated</span></h3>
+            </div>
+            <div class="chart-box">
+              <canvas id="nnBarChart" height="190"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. VECTOR ARITHMETIC & ANALOGIES ==================== -->
+        <section class="module" id="module-analogy">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-equals"></i> Vector Arithmetic Solver</h3>
+                <div class="chip-row">
+                  <button class="chip" data-analogy="king,man,woman" type="button">King − Man + Woman</button>
+                  <button class="chip" data-analogy="paris,france,japan" type="button">Paris − France + Japan</button>
+                  <button class="chip" data-analogy="prince,king,queen" type="button">Prince − King + Queen</button>
+                  <button class="chip" data-analogy="puppy,dog,cat" type="button">Puppy − Dog + Cat</button>
+                </div>
+              </div>
+              <p class="muted">Solve relational analogies via <span class="mono-inline">vec(A) − vec(B) + vec(C)</span> across any of the three embedding families.</p>
+
+              <div class="analogy-eq-row">
+                <div class="eq-field">
+                  <label>Positive A</label>
+                  <input type="text" id="anA" class="text-input" value="king" />
+                </div>
+                <span class="eq-op">−</span>
+                <div class="eq-field">
+                  <label>Negative B</label>
+                  <input type="text" id="anB" class="text-input" value="man" />
+                </div>
+                <span class="eq-op">+</span>
+                <div class="eq-field">
+                  <label>Positive C</label>
+                  <input type="text" id="anC" class="text-input" value="woman" />
+                </div>
+              </div>
+
+              <div class="controls-bar mt-12">
+                <select id="anModelSelect" class="select-compact">
+                  <option value="word2vec">Word2Vec (Skip-Gram)</option>
+                  <option value="glove">GloVe (Co-occurrence)</option>
+                  <option value="fasttext">FastText (Subword)</option>
+                </select>
+                <button class="btn primary" id="btnRunAnalogy" type="button"><i class="fa-solid fa-play"></i> Solve Analogy</button>
+              </div>
+
+              <div id="analogyResultsBox" class="mt-16"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-arrows-to-dot"></i> 2D Vector Offset Visualization</h3>
+                <span class="mono-badge">PCA Projection</span>
+              </div>
+              <div class="canvas-stage">
+                <canvas id="analogyCanvas" width="480" height="360"></canvas>
+              </div>
+              <div class="tooltip-bar" id="analogyCaption">Parallelogram offset shows how gender/capital/species directions transfer across concepts.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. OOV & TYPO STRESS TESTER ==================== -->
+        <section class="module" id="module-oov">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-bug"></i> Out-of-Vocabulary (OOV) &amp; Typo Stress Test</h3>
+              <div class="chip-row">
+                <button class="chip" data-oov="kng" type="button">kng (typo)</button>
+                <button class="chip" data-oov="quenn" type="button">quenn (typo)</button>
+                <button class="chip" data-oov="kingly" type="button">kingly (suffix)</button>
+                <button class="chip" data-oov="pythons" type="button">pythons (plural)</button>
+                <button class="chip" data-oov="doctoring" type="button">doctoring (inflection)</button>
+                <button class="chip" data-oov="airplanes" type="button">airplanes (plural)</button>
+              </div>
+            </div>
+            <div class="controls-bar">
+              <input type="text" id="oovInput" class="text-input" value="quenn" placeholder="Enter an unseen typo, compound word, or suffix variant..." />
+              <button class="btn primary" id="btnRunOov" type="button"><i class="fa-solid fa-microscope"></i> Test Recovery</button>
+            </div>
+          </div>
+
+          <div class="grid-3 mt-20" id="oovResultCards"></div>
+
+          <div class="card mt-20">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-scissors"></i> FastText Subword Character N-Gram Decomposition (n = 3..5)</h3>
+              <span class="mono-badge" id="oovNgramCountBadge">0 n-grams</span>
+            </div>
+            <div id="oovNgramChips" class="ngram-wrap"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 4. 2D PCA SEMANTIC SPACE PROJECTOR ==================== -->
+        <section class="module" id="module-pca">
+          <div class="grid-2-wide">
+            <div class="card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-scatter-chart"></i> 2D PCA Semantic Cluster Map <span class="sim-tag">simulated</span></h3>
+                <select id="pcaModelSelect" class="select-compact">
+                  <option value="word2vec">Word2Vec Space</option>
+                  <option value="glove">GloVe Space</option>
+                  <option value="fasttext">FastText Space</option>
+                </select>
+              </div>
+              <div class="chip-row mb-10" id="pcaCategoryFilters"></div>
+              <div class="canvas-stage">
+                <canvas id="pcaCanvas" width="700" height="440"></canvas>
+              </div>
+              <div class="tooltip-bar" id="pcaHoverInfo">Hover or click any word point to inspect its cluster and nearest semantic neighbors.</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-circle-info"></i> Selected Word Inspector</h3>
+              </div>
+              <div id="pcaWordDetail" class="inspector-box">
+                <p class="muted">Click any dot in the 2D semantic map to inspect its category, vector norm, and top-5 neighbors.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 5. GLOVE CO-OCCURRENCE EXPLORER ==================== -->
+        <section class="module" id="module-cooccur">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-grid"></i> Corpus Co-occurrence Matrix Explorer</h3>
+              <div class="chip-row">
+                <button class="chip active-chip" data-co-group="royalty" type="button">Royalty</button>
+                <button class="chip" data-co-group="tech" type="button">Tech &amp; AI</button>
+                <button class="chip" data-co-group="medical" type="button">Medical</button>
+                <button class="chip" data-co-group="capitals" type="button">Capitals</button>
+              </div>
+            </div>
+            <div class="controls-bar">
+              <label class="slider-inline">
+                <span>Context Window Radius: <strong id="coWindowVal">3</strong> tokens</span>
+                <input type="range" id="coWindowSlider" min="1" max="5" value="3" />
+              </label>
+              <label class="toggle-wrap">
+                <input type="checkbox" id="coLogToggle" />
+                <span>Show log(1 + X_ij)</span>
+              </label>
+            </div>
+            <div class="canvas-stage mt-16">
+              <canvas id="cooccurCanvas" width="620" height="440"></canvas>
+            </div>
+            <div class="tooltip-bar" id="cooccurTooltip">Hover any cell to inspect weighted co-occurrence X_ij across the 37-sentence corpus.</div>
+          </div>
+        </section>
+
+        <!-- ==================== 6. LEARNING CENTER ==================== -->
+        <section class="module" id="module-learn">
+          <div class="concepts-grid">
+            <article class="card concept-card">
+              <div class="concept-icon"><i class="fa-solid fa-arrows-left-right"></i></div>
+              <h3>Word2Vec (CBOW &amp; Skip-Gram)</h3>
+              <p>Predictive shallow neural network. <strong>CBOW</strong> predicts a target word from context; <strong>Skip-Gram</strong> predicts surrounding context words from a center word (better for rare words).</p>
+              <div class="formula">max Σ log P(w_{t+j} | w_t)</div>
+            </article>
+            <article class="card concept-card">
+              <div class="concept-icon"><i class="fa-solid fa-table"></i></div>
+              <h3>GloVe (Global Vectors)</h3>
+              <p>Combines global co-occurrence matrix statistics with local context windows, factorizing log co-occurrence ratios so linear vector differences encode meaning.</p>
+              <div class="formula">w_iᵀ w̃_j + b_i + b̃_j ≈ log(X_ij)</div>
+            </article>
+            <article class="card concept-card">
+              <div class="concept-icon"><i class="fa-solid fa-puzzle-piece"></i></div>
+              <h3>FastText (Subword N-Grams)</h3>
+              <p>Represents each word as a bag of character n-grams (e.g., &lt;ki, kin, ing&gt;). Even unseen typos or inflections assemble meaningful vectors from shared subwords.</p>
+              <div class="formula">v_word = Σ_{g ∈ Ngrams(w)} z_g</div>
+            </article>
+            <article class="card concept-card">
+              <div class="concept-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+              <h3>Static Limit: Polysemy</h3>
+              <p>Word2Vec, GloVe, and FastText assign <em>one</em> static vector per word type, conflating "river bank" and "financial bank" — solved later by contextual Transformers (BERT).</p>
+              <div class="formula">1 word type = 1 fixed vector</div>
+            </article>
+          </div>
+
+          <div class="card mt-20">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-circle-question"></i> Word Embeddings Knowledge Check</h3>
+              <span class="mono-badge" id="quizScoreBadge">Score: 0 / 5</span>
+            </div>
+            <div id="quizContainer" class="quiz-list"></div>
+            <div class="controls-bar mt-16">
+              <button class="btn primary" id="btnCheckQuiz" type="button"><i class="fa-solid fa-check"></i> Check Answers</button>
+              <button class="btn ghost" id="btnResetQuiz" type="button">Reset Quiz</button>
+            </div>
+          </div>
+        </section>
+
+        <footer class="honesty-footer">
+          <strong>Honesty / Educational Note:</strong> Word Embeddings Studio is a 100% static educational demo. Word2Vec, GloVe, and FastText 32-D vectors are simulated deterministically over a ~105-word multi-domain vocabulary, while co-occurrence counts and FastText character n-gram matching run live in your browser.
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>
